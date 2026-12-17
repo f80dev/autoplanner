@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--app-surface);
+  color: var(--app-on-surface);
+}
+
+.contenu {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  // Desktop ≥ 1280 px et tablette : largeur max 1100 px centrée (F7).
+  max-width: 1100px;
+  margin: 0 auto;
+  // Padding échelonné piloté par le token global : 48 / 24 / 16 px.
+  padding: var(--md-content-padding);
+}
+
+// Tablette ≤ 900 px : une colonne, padding 24 px (token), pas de largeur fixe.
+@media (max-width: 900px) {
+  .contenu {
+    max-width: 100%;
+  }
+}
+
+// Mobile ≤ 700 px : padding 16 px (token), espacement vertical compact.
+@media (max-width: 700px) {
+  .contenu {
+    padding-block: var(--md-spacing-3);
+  }
+}
+
+// Mobile ≤ 420 px : 8 px à droite, 16 px à gauche (F7 : « padding horizontal
+// ≥ 8 px et ≥ 16 px sur un côté ») — aucun débordement horizontal à 375 px.
+@media (max-width: 420px) {
+  .contenu {
+    padding-inline: var(--md-spacing-2) var(--md-spacing-4);
+  }
+}

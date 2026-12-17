@@ -1,0 +1,116 @@
+:host {
+  display: block;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-spacing-3);
+  height: 56px;
+  padding: 0 var(--md-spacing-4);
+  background: var(--app-surface-container);
+  color: var(--app-on-surface);
+  border-bottom: 1px solid var(--app-outline-variant);
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: var(--md-spacing-2);
+  color: var(--app-primary);
+  text-decoration: none;
+  font: var(--app-type-title-large);
+  min-height: 48px;
+
+  mat-icon {
+    font-size: 26px;
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: var(--md-spacing-2);
+  min-width: 0;
+}
+
+.lien-admin {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: var(--md-spacing-3);
+  border-radius: var(--app-corner-full);
+  color: var(--app-primary);
+  text-decoration: none;
+  font: var(--app-type-label-large);
+  white-space: nowrap;
+
+  &:hover {
+    background: color-mix(in srgb, var(--app-primary) 8%, transparent);
+  }
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--app-corner-full);
+  background: var(--app-primary-container);
+  color: var(--app-on-primary-container);
+  font: var(--app-type-label-large);
+  overflow: hidden;
+  flex: 0 0 auto;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.nom {
+  font: var(--app-type-body-medium);
+  color: var(--app-on-surface);
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deconnexion {
+  width: 48px;
+  height: 48px;
+  color: var(--app-on-surface-variant);
+}
+
+// Mobile ≤ 420 px : header compact, nom masqué (avatar seul), lien admin réduit.
+@media (max-width: 420px) {
+  .header {
+    height: 52px;
+    padding: 0 var(--md-spacing-2) 0 var(--md-spacing-4);
+  }
+
+  .nom {
+    display: none;
+  }
+
+  .lien-admin {
+    padding-inline: var(--md-spacing-2);
+    font: var(--app-type-label-medium);
+    max-width: 12ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// Tablette ≤ 900 px : on garde le nom, padding resserré.
+@media (min-width: 421px) and (max-width: 900px) {
+  .header {
+    padding: 0 var(--md-spacing-3);
+  }
+}

@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+.ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--md-spacing-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--md-spacing-2) var(--md-spacing-3);
+  box-sizing: border-box;
+  border: 1px solid var(--app-outline-variant);
+  border-radius: var(--app-corner-medium);
+  background: var(--app-surface-container-lowest);
+  color: var(--app-on-surface);
+  font: var(--app-type-body-large);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--md-motion-duration-short) var(--mat-sys-motion-easing-standard, ease),
+    border-color var(--md-motion-duration-short) var(--mat-sys-motion-easing-standard, ease);
+
+  &:hover {
+    background: color-mix(in srgb, var(--app-primary) 6%, var(--app-surface-container-lowest));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: 2px;
+  }
+}
+
+.ligne.selectionne {
+  border-color: var(--app-primary);
+  background: color-mix(in srgb, var(--app-primary) 12%, var(--app-surface-container-lowest));
+  color: var(--app-on-surface);
+}
+
+.horaire {
+  font: var(--app-type-title-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.libelle {
+  flex: 1;
+  min-width: 0;
+  color: var(--app-on-surface-variant);
+  font: var(--app-type-body-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.etat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  color: var(--app-primary);
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// Mobile ≤ 420 px : la ligne reste confortable au pouce (56 px).
+@media (max-width: 420px) {
+  .ligne {
+    min-height: 56px;
+    padding: var(--md-spacing-2) var(--md-spacing-4) var(--md-spacing-2) var(--md-spacing-3);
+  }
+}
