@@ -2,6 +2,10 @@
 
 > Projet issu du fork de [`f80dev/mesdispos`](https://github.com/f80dev/mesdispos).
 > Le remote `upstream` pointe vers le projet d'origine, `origin` vers AutoPlanner.
+>
+> ```bash
+> git fetch upstream && git merge upstream/main   # récupérer les évolutions d'origine
+> ```
 
 Déclarez vos disponibilités, créneau par créneau, en deux clics. Application
 Angular 22 (standalone, zoneless, Material 3) adossée à Firebase Auth +
