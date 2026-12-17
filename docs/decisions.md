@@ -46,7 +46,7 @@
 
 ## 2026-10-21 — Guards asynchrones et priorité au cookie anonyme
 
-**Contexte :** `authGuard` doit laisser passer un utilisateur Google **ou** anonyme. Une restauration Firebase est asynchrone (`onAuthStateChanged`) : un guard synchrone redirigerait vers `/login` avant la réponse de Firebase. En outre, un utilisateur ayant les deux sessions (cookie `mesdispos_nom` + session Google) doit exposer un seul `user`.
+**Contexte :** `authGuard` doit laisser passer un utilisateur Google **ou** anonyme. Une restauration Firebase est asynchrone (`onAuthStateChanged`) : un guard synchrone redirigerait vers `/login` avant la réponse de Firebase. En outre, un utilisateur ayant les deux sessions (cookie `autoplanner_nom` + session Google) doit exposer un seul `user`.
 
 **Décision :** `AuthService.attendreSession()` retourne immédiatement l'utilisateur si le signal est renseigné, sinon attend le **premier** `onAuthStateChanged` (plafondé à 5 s pour ne jamais bloquer la navigation). Les deux guards sont des `CanActivateFn` asynchrones. Priorité de restauration au démarrage : cookie anonyme d'abord (mode A), Firebase seulement s'il n'y a pas de cookie.
 
@@ -88,7 +88,7 @@
 
 **Contexte :** F2/§7 imposent `HttpOnly=false`, `SameSite=Lax`, `Secure` si HTTPS, `Max-Age` 1 an. Un cookie posé via `document.cookie` ne peut pas être `HttpOnly` : le navigateur ignore l'attribut (réservé à `Set-Cookie` côté serveur), et il n'y a pas de serveur dans ce projet (« PAS de Cloud Functions, pas de backend custom », §13).
 
-**Décision :** `CookieService` écrit `mesdispos_nom=<encodeURIComponent(valeur)>; Max-Age=31536000; Path=/; SameSite=Lax` (+ `; Secure` si `location.protocol === 'https:'`). Le caractère non-`HttpOnly` est documenté dans le code : il est **voulu**, la page devant relire et effacer le cookie sans appel réseau. Suppression immédiate via « Se déconnecter » (button header) ou « Utiliser un autre nom ».
+**Décision :** `CookieService` écrit `autoplanner_nom=<encodeURIComponent(valeur)>; Max-Age=31536000; Path=/; SameSite=Lax` (+ `; Secure` si `location.protocol === 'https:'`). Le caractère non-`HttpOnly` est documenté dans le code : il est **voulu**, la page devant relire et effacer le cookie sans appel réseau. Suppression immédiate via « Se déconnecter » (button header) ou « Utiliser un autre nom ».
 
 **Conséquences :** la valeur du cookie est accessible au JavaScript de la page (XSS). Le risque est mitigé par l'absence totale de données sensibles (un prénom affiché à l'écran), l'absence de tout cookie tiers et le consentement non requis (cookie strictement nécessaire — §13). `Path=/` est indispensable pour que la valeur soit disponible sur `/admin/import` comme sur `/dispos`.
 
@@ -128,7 +128,7 @@
 
 **Décision :** `creneaux` est lisible par tous (`allow read: if true`, écriture `admin()` seule) ; `users/{uid}/dispos` est accessible selon la branche — `connecte() ? (request.auth.uid == uid) : uidAnonymeValide()` ; `admins` reste en lecture pour le concerné et `allow write: if false` ; le catch-all `match /{document=**} { allow read, write: if false; }` est conservé. La syntaxe officielle n'est pas modifiée hors des deux lignes commentées.
 
-**Conséquences :** ⚠️ **compromis de confidentialité connu** : l'`uid` anonyme est le SHA-256 tronqué à 12 caractères hexadécimaux du prénom normalisé. Il est donc **recalculable** par quiconque connaît (ou devine) le pseudonyme : une personne qui saisit « Pauline » peut calculer `anon_85209162cfd3` et lire — voire écrire — ses créneaux. C'est inhérent au mode sans compte demandé par le cahier (§5). Si la confidentialité des disponibilités devient sensible : remplacer le hash du prénom par un identifiant **aléatoire** (UUID) stocké dans le même cookie `mesdispos_nom` (le cookie reste alors la seule source d'identité, et les partitions restent séparées). Question laissée ouverte à l'humain.
+**Conséquences :** ⚠️ **compromis de confidentialité connu** : l'`uid` anonyme est le SHA-256 tronqué à 12 caractères hexadécimaux du prénom normalisé. Il est donc **recalculable** par quiconque connaît (ou devine) le pseudonyme : une personne qui saisit « Pauline » peut calculer `anon_85209162cfd3` et lire — voire écrire — ses créneaux. C'est inhérent au mode sans compte demandé par le cahier (§5). Si la confidentialité des disponibilités devient sensible : remplacer le hash du prénom par un identifiant **aléatoire** (UUID) stocké dans le même cookie `autoplanner_nom` (le cookie reste alors la seule source d'identité, et les partitions restent séparées). Question laissée ouverte à l'humain.
 
 ## 2026-10-21 — Aucun index composite requis
 
@@ -142,15 +142,15 @@
 
 **Contexte :** le plan §8 exige `npx firebase emulators:exec --only firestore` « si le CLI est dispo ». Le CLI n'est pas installé dans cet environnement (`which firebase` → absent, `npx --no-install firebase` → « could not determine executable to run ») ; l'installer ajouterait plusieurs centaines de Mo pour une vérification que l'humain refait au déploiement.
 
-**Décision :** vérification **syntaxique et structurelle** consignée dans ce journal et rejouable : accolades/parenthèses équilibrées après retrait des commentaires et des chaînes ; présence de `rules_version = '2'`, `service cloud.firestore`, `match /databases/{database}/documents`, des fonctions `connecte()`/`admin()`/`uidAnonymeValide()`, du catch-all `allow read, write: if false`, de `allow read: if true` + écriture admin sur `creneaux`, de la double branche Google/anonyme sur `users/{uid}/dispos` ; `firebase.json`, `firestore.indexes.json` et `.firebaserc.example` parsés en JSON valide ; `uid` calculé (`sha256('Pauline')[:12]`) conforme à `^anon_[0-9a-f]{12}$` ; dossier public `dist/mesdispos/browser` présent.
+**Décision :** vérification **syntaxique et structurelle** consignée dans ce journal et rejouable : accolades/parenthèses équilibrées après retrait des commentaires et des chaînes ; présence de `rules_version = '2'`, `service cloud.firestore`, `match /databases/{database}/documents`, des fonctions `connecte()`/`admin()`/`uidAnonymeValide()`, du catch-all `allow read, write: if false`, de `allow read: if true` + écriture admin sur `creneaux`, de la double branche Google/anonyme sur `users/{uid}/dispos` ; `firebase.json`, `firestore.indexes.json` et `.firebaserc.example` parsés en JSON valide ; `uid` calculé (`sha256('Pauline')[:12]`) conforme à `^anon_[0-9a-f]{12}$` ; dossier public `dist/autoplanner/browser` présent.
 
 **Conséquences :** `firebase deploy --only firestore:rules` reste à exécuter par l'humain (AC-10 dispose de cette dérogation explicite). Aucune dépendance supplémentaire n'est ajoutée au projet.
 
-## 2026-10-21 — Hosting : `dist/mesdispos/browser` + cache
+## 2026-10-21 — Hosting : `dist/autoplanner/browser` + cache
 
-**Contexte :** le builder `@angular/build:application` (Angular 22) sort dans `dist/mesdispos/browser` (et non plus `dist/mesdispos` directement) ; un `public` erroné publie un dossier vide.
+**Contexte :** le builder `@angular/build:application` (Angular 22) sort dans `dist/autoplanner/browser` (et non plus `dist/autoplanner` directement) ; un `public` erroné publie un dossier vide.
 
-**Décision :** `firebase.json` pointe sur `dist/mesdispos/browser`, applique la réécriture SPA `** → /index.html`, interdit le cache sur `index.html` et pose `immutable` sur les bundles hachés.
+**Décision :** `firebase.json` pointe sur `dist/autoplanner/browser`, applique la réécriture SPA `** → /index.html`, interdit le cache sur `index.html` et pose `immutable` sur les bundles hachés.
 
 **Conséquences :** un `ng build --configuration=production` suivi de `firebase deploy --only hosting` publie correctement et sans confusion de cache ; `.firebaserc` est ignoré par git (le modèle versionné est `.firebaserc.example`).
 
@@ -214,7 +214,7 @@ Autres constats : bouton « Continuer » `h=48px w=327px` et **désactivé** tan
 
 **Contexte :** contrat utilisateur §3/§13 — l'agent écrit les tests, l'humain les exécute (`npm test`, `npx playwright test`). L'agent ne peut donc pas s'appuyer sur un « ça passe » pour valider son code.
 
-**Décision :** 8 fichiers de tests écrits (≈ 86 cas) : `date.util.spec.ts`, `cookie.service.spec.ts`, `dispo.service.spec.ts`, `excel-import.service.spec.ts`, `auth.guard.spec.ts`, `dispos-page.component.spec.ts`, `app.component.spec.ts` (spec d'amorçage réécrite : elle attendait le `<h1>Hello, mesdispos</h1>` du placeholder du CLI) et `e2e/mesdispos.spec.ts`. Validation effectuée **sans exécuter les tests** : parsing TypeScript de chaque spec avec esbuild (`esbuild <fichier> --outfile=/dev/null`, 8/8 « syntaxe OK »), puis `ng build --configuration=production` (les specs sont exclues par `tsconfig.app.json`).
+**Décision :** 8 fichiers de tests écrits (≈ 86 cas) : `date.util.spec.ts`, `cookie.service.spec.ts`, `dispo.service.spec.ts`, `excel-import.service.spec.ts`, `auth.guard.spec.ts`, `dispos-page.component.spec.ts`, `app.component.spec.ts` (spec d'amorçage réécrite : elle attendait le `<h1>Hello, autoplanner</h1>` du placeholder du CLI) et `e2e/autoplanner.spec.ts`. Validation effectuée **sans exécuter les tests** : parsing TypeScript de chaque spec avec esbuild (`esbuild <fichier> --outfile=/dev/null`, 8/8 « syntaxe OK »), puis `ng build --configuration=production` (les specs sont exclues par `tsconfig.app.json`).
 
 **Conséquences :** les specs sont **syntaxiquement** validées mais ni typées ni exécutées : une erreur de type ou un mock mal branché ne sera découvert qu'à la première exécution humaine. C'est la contrepartie directe et assumée du contrat. Pour réduire le risque, les specs mocks les points d'entrée externalisés plutôt que le SDK : `vi.mock('../core/firebase')` (les services n'importent le SDK que dynamiquement) et `vi.mock('read-excel-file')`, ce qui évite d'avoir à comprendre le protocole Firestore.
 
@@ -222,7 +222,7 @@ Autres constats : bouton « Continuer » `h=48px w=327px` et **désactivé** tan
 
 **Contexte :** le parcours « login → sélection → rechargement → créneau retenu » suppose normalement un projet Firebase configuré, donc des identifiants et un réseau.
 
-**Décision :** `e2e/mesdispos.spec.ts` intercepte les appels réseau avec `page.route('**/firestore.googleapis.com/**')` et sert des réponses JSONNEES synthétiques ; les appels Google/Firebase Auth sont interceptés et abandonnés. Le test vérifie alors la vraie logique applicative (mode A par cookie, bascule optimiste, persistance, `aria-pressed`, absence de débordement à 375 px, déconnexion).
+**Décision :** `e2e/autoplanner.spec.ts` intercepte les appels réseau avec `page.route('**/firestore.googleapis.com/**')` et sert des réponses JSONNEES synthétiques ; les appels Google/Firebase Auth sont interceptés et abandonnés. Le test vérifie alors la vraie logique applicative (mode A par cookie, bascule optimiste, persistance, `aria-pressed`, absence de débordement à 375 px, déconnexion).
 
 **Conséquences :** les e2e sont reproductibles hors ligne et sans projet Firebase, mais ils ne valident **pas** l'intégration Firestore réelle ni les règles de sécurité — qui restent couvertes par `firestore.rules` + un déploiement de test par l'humain. Les navigateurs Playwright ne sont pas installés dans cet environnement (`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`) : `npm run test:e2e:install` est nécessaire avant `npm run test:e2e`.
 
@@ -238,7 +238,7 @@ Autres constats : bouton « Continuer » `h=48px w=327px` et **désactivé** tan
 
 **Contexte :** §4 impose « Vitest (builder `ng test`) » pour les unitaires et Playwright pour l'e2e, sans Karma ni Chrome requis.
 
-**Décision :** le target `test` d'`angular.json` utilise le builder `@angular/build:unit-test` avec `runner: vitest`, `tsConfig: tsconfig.spec.json` et `buildTarget: mesdispos:build:development`. L'environnement d'exécution par défaut est **jsdom** (déjà présent en devDependency), ce qui évite tout téléchargement de navigateur pour `npm test`. Scripts : `test`, `test:watch`, `test:e2e`, `test:e2e:install`, `format`, `format:check`.
+**Décision :** le target `test` d'`angular.json` utilise le builder `@angular/build:unit-test` avec `runner: vitest`, `tsConfig: tsconfig.spec.json` et `buildTarget: autoplanner:build:development`. L'environnement d'exécution par défaut est **jsdom** (déjà présent en devDependency), ce qui évite tout téléchargement de navigateur pour `npm test`. Scripts : `test`, `test:watch`, `test:e2e`, `test:e2e:install`, `format`, `format:check`.
 
 **Conséquences :** la suite s'exécute sans Chrome et sans launcher : `npm test` suffit après `npm ci`. Les specs importent explicitement leurs fonctions Vitest (`import { describe, it, expect, vi } from 'vitest'`) plutôt que de compter sur les globals, ce qui les rend robustes à la configuration du runner. `jsdom` fournit `document.cookie` : `cookie.service.spec.ts` peut vérifier la chaîne de cookie réellement écrite (SameSite/Max-Age/Path, absence de HttpOnly).
 

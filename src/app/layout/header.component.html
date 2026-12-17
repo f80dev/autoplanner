@@ -1,11 +1,11 @@
 <!--
-  Mobile: logo « MesDispos » + avatar sans nom + bouton déconnexion 48 px.
+  Mobile: logo « AutoPlanner » + avatar sans nom + bouton déconnexion 48 px.
   Desktop: idem + nom affiché à côté de l'avatar + lien admin si concerné.
 -->
 <header class="header">
   <a class="marque" [routerLink]="ROUTES.dispos">
     <mat-icon aria-hidden="true">event_available</mat-icon>
-    <span class="titre">MesDispos</span>
+    <span class="titre">AutoPlanner</span>
   </a>
 
   @if (estAdminCourant()) {

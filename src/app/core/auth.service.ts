@@ -264,7 +264,7 @@ export class AuthService {
   }
 
   /**
-   * Déconnexion (§7) : le mode A efface le cookie `mesdispos_nom`, le mode B
+   * Déconnexion (§7) : le mode A efface le cookie `autoplanner_nom`, le mode B
    * appelle `signOut` Firebase. Dans les deux cas `user` repasse à `null`.
    */
   async signOut(): Promise<void> {

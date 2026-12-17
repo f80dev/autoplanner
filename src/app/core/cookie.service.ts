@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { normaliserNom, validerNom, type Resultat } from '../shared/date.util';
 
 /** Nom du cookie fonctionnel du mode A (F2, §11). */
-export const NOM_COOKIE = 'mesdispos_nom';
+export const NOM_COOKIE = 'autoplanner_nom';
 
 /** Durée de vie : 1 an (31 536 000 s), cf. §7 « Max-Age ≈ 1 an ». */
 export const MAX_AGE_COOKIE = 31_536_000;
@@ -38,7 +38,7 @@ export class CookieService {
   }
 
   /**
-   * Valide puis pose le cookie `mesdispos_nom`.
+   * Valide puis pose le cookie `autoplanner_nom`.
    * @returns `{ ok: true }` ou `{ ok: false, erreur: <message français> }`.
    */
   setNom(nom: string | null | undefined): Resultat<string> {

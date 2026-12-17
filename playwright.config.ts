@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * MesDispos — configuration Playwright (contrat AGENTS.md §4 / §10).
+ * AutoPlanner — configuration Playwright (contrat AGENTS.md §4 / §10).
  *
  * ATTENTION : ces tests sont ÉCRITS MAIS NON EXÉCUTÉS par l'agent (AGENTS.md §3/§13).
  * L'humain doit d'abord installer les navigateurs :

@@ -19,7 +19,7 @@ describe('CookieService (mode A « Nom seul »)', () => {
     expect(service.normaliserNom('  Marie   Curie  ')).toBe('Marie Curie');
   });
 
-  it('pose un cookie mesdispos_nom avec la valeur normalisée', () => {
+  it('pose un cookie autoplanner_nom avec la valeur normalisée', () => {
     const resultat = service.setNom('  Marie   Curie ');
     expect(resultat.ok).toBe(true);
     expect(document.cookie).toContain(`${NOM_COOKIE}=Marie%20Curie`);

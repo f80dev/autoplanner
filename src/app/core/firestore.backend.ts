@@ -39,10 +39,7 @@ export interface FirestoreBackend {
   readonly configure: boolean;
 
   /** `onSnapshot(collection(db, 'creneaux'))` — alimente `CreneauService`. */
-  ecouterCreneaux(
-    suivant: (s: SnapshotCreneaux) => void,
-    erreur: () => void,
-  ): Promise<Unsubscribe>;
+  ecouterCreneaux(suivant: (s: SnapshotCreneaux) => void, erreur: () => void): Promise<Unsubscribe>;
 
   /** `onSnapshot(collection(db, 'users', uid, 'dispos'))`. */
   ecouterDispos(

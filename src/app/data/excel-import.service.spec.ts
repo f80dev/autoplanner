@@ -240,8 +240,9 @@ describe('ExcelImportService.importer', () => {
 
     expect(importes).toBe(1);
     // La 2ᵉ ligne (en erreur) ne doit pas être envoyée à `upsertCreneaux`.
-    const items = (backend.upsertCreneaux as ReturnType<typeof vi.fn>).mock
-      .calls[0]?.[0] as Array<{ id: string }>;
+    const items = (backend.upsertCreneaux as ReturnType<typeof vi.fn>).mock.calls[0]?.[0] as Array<{
+      id: string;
+    }>;
     expect(items).toHaveLength(1);
     expect(items[0]?.id).toBe('2026-01-12_0845_0930');
   });

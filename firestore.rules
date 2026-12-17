@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// MesDispos — règles de sécurité Firestore (AGENTS.md §11).
+// AutoPlanner — règles de sécurité Firestore (AGENTS.md §11).
 //
 // Deux modes d'accès coexistent (§11 / F2) :
 //  - mode B « Google »  : `request.auth != null`, `uid` = uid Firebase ;

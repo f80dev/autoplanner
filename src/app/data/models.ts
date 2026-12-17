@@ -36,7 +36,7 @@ export interface ResultatImport {
 
 /**
  * **Identité anonyme (mode A, cf. F2)** — la valeur vit uniquement dans le
- * cookie `mesdispos_nom` (côté navigateur). Pas de miroir Firestore du prénom.
+ * cookie `autoplanner_nom` (côté navigateur). Pas de miroir Firestore du prénom.
  * Un identifiant technique déterministe pour l'écriture est dérivé côté client :
  * `uid = 'anon_' + sha256(nom normalisé).slice(0, 12)` ; utilisé pour la
  * sous-collection `users/{uid}/dispos` quand l'utilisateur est en mode A. Le

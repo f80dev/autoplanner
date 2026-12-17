@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "mesdispos": {
+    "autoplanner": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -84,10 +84,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "mesdispos:build:production"
+              "buildTarget": "autoplanner:build:production"
             },
             "development": {
-              "buildTarget": "mesdispos:build:development"
+              "buildTarget": "autoplanner:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -96,7 +96,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "tsconfig.spec.json",
-            "buildTarget": "mesdispos:build:development",
+            "buildTarget": "autoplanner:build:development",
             "runner": "vitest",
             "include": ["src/**/*.spec.ts"]
           }

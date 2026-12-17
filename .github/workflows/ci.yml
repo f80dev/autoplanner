@@ -1,6 +1,6 @@
 name: CI
 
-# MesDispos — CI (AGENTS.md §12).
+# AutoPlanner — CI (AGENTS.md §12).
 # Les tests unitaires ne sont PAS lancés en v1 (contrat utilisateur §3) :
 # le workflow est volontairement commenté avec `# TODO humain : npm test`.
 
@@ -36,6 +36,6 @@ jobs:
       - name: Upload dist/
         uses: actions/upload-artifact@v4
         with:
-          name: mesdispos-dist
+          name: autoplanner-dist
           path: dist/
           retention-days: 7

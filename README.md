@@ -1,4 +1,7 @@
-# MesDispos
+# AutoPlanner
+
+> Projet issu du fork de [`f80dev/mesdispos`](https://github.com/f80dev/mesdispos).
+> Le remote `upstream` pointe vers le projet d'origine, `origin` vers AutoPlanner.
 
 Déclarez vos disponibilités, créneau par créneau, en deux clics. Application
 Angular 22 (standalone, zoneless, Material 3) adossée à Firebase Auth +
@@ -169,7 +172,7 @@ npx ng build --configuration=production
 npx firebase deploy --only firestore:rules,firestore:indexes,hosting
 ```
 
-- `firebase.json` publie `dist/mesdispos/browser` avec la réécriture SPA
+- `firebase.json` publie `dist/autoplanner/browser` avec la réécriture SPA
   `** → /index.html`, sans cache sur `index.html` et `immutable` sur les bundles ;
 - `firestore.rules` autorise la lecture des créneaux (y compris anonymes),
   réserve l'écriture des créneaux aux admins et n'ouvre chaque partition
@@ -209,7 +212,7 @@ Points d'attention :
 - **aucun `Date`/`Timestamp` stocké** : les créneaux sont des chaînes
   `'YYYY-MM-DD'` et `'HH:mm'`, ce qui supprime tout piège de fuseau ;
 - **aucun `localStorage`/`sessionStorage`** (le seul cookie est
-  `mesdispos_nom`, strictement nécessaire) ;
+  `autoplanner_nom`, strictement nécessaire) ;
 - **le SDK Firebase n'est jamais chargé pour le mode A** : `core/firebase.ts`
   l'importe dynamiquement, ce qui maintient le bundle initial sous le budget.
 
@@ -217,10 +220,10 @@ Points d'attention :
 
 Données collectées : **nom (ou pseudonyme)**, email et photo Google pour le mode
 B, et les créneaux choisis. Rien d'autre : ni analytics, ni tracking, ni cookie
-tiers, ni bandeau de consentement (le cookie `mesdispos_nom` est strictement
+tiers, ni bandeau de consentement (le cookie `autoplanner_nom` est strictement
 nécessaire à la fourniture du service demandé, exempté).
 
-Le cookie `mesdispos_nom` contient le prénom saisi, en clair, avec
+Le cookie `autoplanner_nom` contient le prénom saisi, en clair, avec
 `SameSite=Lax`, `Secure` en HTTPS, `Path=/` et `Max-Age` 1 an. Il est effacé
 immédiatement par « Se déconnecter » (header) ou « Utiliser un autre nom »
 (login). Le prénom n'est **pas** recopié dans Firestore : seule son empreinte
@@ -252,7 +255,7 @@ depuis la racine du dépôt.
 | AC-13 | ADR par décision non triviale                       | ✅     | `grep -c "^## " docs/decisions.md` → **26** entrées (≥ 3)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | AC-14 | README : config, format Excel, déploiement          | ✅     | Sections « Configuration Firebase », « Format du fichier Excel », « Déploiement » (voir la table des matières)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | AC-15 | Tests **non** exécutés, build **exécuté**           | ✅     | Commandes réellement lancées : `npm ci`, `npx ng build --configuration=production` (11 fois, exit 0), `npm i -D @playwright/test @types/node`, `npx prettier --write`, `esbuild` (parsing des specs et sondes), `python3` (génération d'un `.xlsx` de test), Chrome headless + CDP (vérification responsive). **Jamais** lancés : `npm test`, `npx playwright test`, `npx tsc --noEmit`                                                                                                                                                                                                                      |
-| AC-16 | Mode « Nom seul » (cookie fonctionnel)              | ✅     | (a) carte centrée avec champ « Prénom » outlined + « Continuer » `48×327 px` **désactivé** quand le champ est vide ; (b) `Network.getAllCookies` → `{"name":"mesdispos_nom","value":"Pauline","httpOnly":false,"sameSite":"Lax","path":"/","expires":…+1 an}` ; (c) `location.reload()` sur `/dispos` → reste sur `/dispos`, en-tête « Pauline » ; (d) « Se déconnecter » → `document.cookie` vide et retour `/login`. `grep -c "mesdispos_nom\|setNom\|lireNom\|effacer" src/app/core/cookie.service.ts` → 6 (≥ 5)                                                                                          |
+| AC-16 | Mode « Nom seul » (cookie fonctionnel)              | ✅     | (a) carte centrée avec champ « Prénom » outlined + « Continuer » `48×327 px` **désactivé** quand le champ est vide ; (b) `Network.getAllCookies` → `{"name":"autoplanner_nom","value":"Pauline","httpOnly":false,"sameSite":"Lax","path":"/","expires":…+1 an}` ; (c) `location.reload()` sur `/dispos` → reste sur `/dispos`, en-tête « Pauline » ; (d) « Se déconnecter » → `document.cookie` vide et retour `/login`. `grep -c "autoplanner_nom\|setNom\|lireNom\|effacer" src/app/core/cookie.service.ts` → 6 (≥ 5)                                                                                      |
 | AC-17 | Material 3, dernière spec                           | ✅     | `grep -c "mat.theme\|--mat-sys-" src/styles.scss` → **52** (≥ 10) : palette `primary`/`secondary`/`tertiary` + `on-*`, surfaces `surface` → `surface-container-highest`, `outline*`, `error*`, `level0..level5`, type-scale `display` → `label`, `corner*`, durées de motion, `prefers-color-scheme` (thème clair/sombre), densité `-1` compacte ; build exit 0, aucun avertissement de budget. Captures d'écran : à joindre par l'humain (cf. « Ce qui reste à faire »)                                                                                                                                     |
 | AC-18 | Non-régression du mode Google                       | ✅     | `grep -n "connecterGoogle\|signOut\|user()" src/app/core/auth.service.ts` → `219: connecterGoogle()`, `257-258: signOut`, signal `user` ; partitions disjointes : Google = `users/{uidFirebase}/dispos`, mode A = `users/anon_…/dispos` (`utilisateurAnonyme()` → `uid = 'anon_' + sha256(nom).slice(0,12)`), les règles n'accordant l'accès qu'à la partition correspondante                                                                                                                                                                                                                                |
 | AC-19 | Rendu smartphone validé                             | ✅     | Mesures relevées dans Chrome 151 sur le build de production : à **375 px**, `document.documentElement.scrollWidth = 375` (aucun débordement), sections empilées en une colonne, header compact (nom masqué, avatar « P »), bouton déconnexion `48×48`, bouton « Continuer » `48 px`, input `font-size: 16 px` (pas de zoom iOS), focus automatique sur le champ « Prénom » ; à **768 px** une colonne `padding 24px` ; à **1280 px** deux colonnes `486px + 486px`, `padding 48px`, largeur max `1100px`. **Playwright n'est pas exécuté** (contrat §3/§13) : `npm run test:e2e` reste à lancer par l'humain |

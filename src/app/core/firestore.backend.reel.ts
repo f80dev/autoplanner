@@ -12,11 +12,7 @@
 import { Injectable } from '@angular/core';
 
 import { chargerFirestore, firebaseConfigure, firebaseDb } from './firebase';
-import type {
-  FirestoreBackend,
-  SnapshotCreneaux,
-  SnapshotDispos,
-} from './firestore.backend';
+import type { FirestoreBackend, SnapshotCreneaux, SnapshotDispos } from './firestore.backend';
 
 @Injectable({ providedIn: 'root' })
 export class FirestoreReelBackend implements FirestoreBackend {
@@ -94,9 +90,7 @@ export class FirestoreReelBackend implements FirestoreBackend {
     return snap.docs.map((d: { id: string }) => d.id);
   }
 
-  async upsertCreneaux(
-    items: ReadonlyArray<{ id: string; data: unknown }>,
-  ): Promise<number> {
+  async upsertCreneaux(items: ReadonlyArray<{ id: string; data: unknown }>): Promise<number> {
     if (!this.configure) {
       throw new Error('Firebase non configuré');
     }

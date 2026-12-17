@@ -1,5 +1,5 @@
 /**
- * Configuration Firebase Web — MesDispos (AGENTS.md §14).
+ * Configuration Firebase Web — AutoPlanner (AGENTS.md §14).
  *
  * ⚠️ Ces valeurs sont des LITÉRALES `REPLACE_ME_*` : elles doivent être
  * remplacées par les valeurs de VOTRE projet (console Firebase →

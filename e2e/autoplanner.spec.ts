@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Parcours e2e MesDispos (AGENTS.md §10).
+ * Parcours e2e AutoPlanner (AGENTS.md §10).
  *
  * ⚠️ Ces tests sont ÉCRITS MAIS NON EXÉCUTÉS par l'agent (contrat §3/§13).
  * L'humain lance : `npm run test:e2e:install` puis `npm run test:e2e`.
@@ -84,7 +84,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('parcours complet : prénom → sélection → rechargement → créneau retenu', async ({ page }) => {
-  await expect(page.getByRole('heading', { name: 'MesDispos' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AutoPlanner' })).toBeVisible();
 
   await page.getByLabel('Prénom').fill('Pauline');
   await page.getByRole('button', { name: 'Continuer' }).click();
@@ -146,5 +146,5 @@ test('le bouton « Se déconnecter » efface le cookie et revient à /login', as
 
   await expect(page).toHaveURL(/\/login$/);
   const cookies = await context.cookies();
-  expect(cookies.find((cookie) => cookie.name === 'mesdispos_nom')).toBeUndefined();
+  expect(cookies.find((cookie) => cookie.name === 'autoplanner_nom')).toBeUndefined();
 });

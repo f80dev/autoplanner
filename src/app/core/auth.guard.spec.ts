@@ -147,7 +147,7 @@ describe('adminGuard', () => {
     expect(resultat).toBe(true);
   });
 
-  it('renvoie vers /login si personne n\'est connecté', async () => {
+  it("renvoie vers /login si personne n'est connecté", async () => {
     preparer(false);
     auth.utilisateur = null;
     const router = TestBed.inject(Router);
